@@ -4,7 +4,8 @@ TODO: use accuracy of *integrate.quad* for *pytest.approx*
 TODO: explicit add imaginary axis to the mesh
 TODO: make use of the fact, that gf(w>0)=gf_ret(w), gf(w<0)=gf_adv(w)
 """
-from functools import partial, wraps
+import sys
+from functools import partial, update_wrapper, wraps
 from itertools import product
 
 import mpmath
@@ -22,6 +23,14 @@ from gftool.tests.custom_strategies import gufunc_args
 assert_allclose = np.testing.assert_allclose
 nonneg_float = st.floats(min_value=0.)
 pos_float = st.floats(min_value=0., exclude_min=True)
+
+if sys.version_info < (3, 10):  # TODO: remove when dropping Python 3.9
+    class staticmethod(staticmethod):
+        """Provide `__name__` etc. like Python 3.10+, necessary for `pytest.fixture`."""
+
+        def __init__(self, func):
+            super().__init__(func)
+            update_wrapper(self, func)
 
 
 def method(func):
