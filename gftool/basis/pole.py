@@ -643,19 +643,21 @@ def gf_from_tau(gf_tau, n_pole, beta, moments=(), occ=False, width=1., weight=No
     if weight is not None:
         gf_sp_mat *= weight[..., np.newaxis]
         gf_tau = gf_tau * weight
-    if moments.shape[-1] > 0 or occ:  # constrained
-        if moments.shape[-1] + int(occ) > n_pole:
+    n_constrain = moments.shape[-1] + (0 if occ is False else 1)
+    if n_constrain > 0:  # constrained
+        if n_constrain > n_pole:
             msg = (
                 "Too many poles given, system is over constrained. "
                 f"poles: {n_pole}, moments: {moments.shape[-1]}"
             )
             raise ValueError(msg)
         constrain_mat = np.polynomial.polynomial.polyvander(poles, deg=moments.shape[-1]-1).T
-        if occ:
+        if occ is not False:
             constrain_mat = np.concatenate(
-                np.broadcast_arrays(constrain_mat, fermi_fct(poles, beta=beta)), axis=-2
+                [constrain_mat, fermi_fct(poles, beta=beta)[newaxis, :]], axis=-2
             )
-            moments = np.concatenate(np.broadcast_arrays(moments, occ), axis=-1)
+            occ_column = np.full((*moments.shape[:-1], 1), fill_value=occ)
+            moments = np.concatenate([moments, occ_column], axis=-1)
         _lstsq_ec = np.vectorize(linalg.lstsq_ec, signature="(m,n),(m),(l,n),(l)->(n)",
                                  otypes=[otype], excluded={"rcond"})
         resid = _lstsq_ec(gf_sp_mat, gf_tau, constrain_mat, moments)

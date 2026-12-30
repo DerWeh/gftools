@@ -334,7 +334,7 @@ def test_tau2izp_multi_pole(poles, resids, pade_frequencies):
     occ = gf_pole.occ(BETA)
     gf_ft = gt.fourier.tau2izp(gf_tau, BETA, izp, moments=mom, occ=occ)
 
-    assert_allclose(gf_izp, gf_ft, rtol=1e-5, atol=1e-8)
+    assert_allclose(gf_izp, gf_ft, rtol=1e-7, atol=1e-8)
 
     # check why atol is necessary, example below (seems empty)
     # poles=array([-8.84053211, -8.84053211, -8.84053211, -8.84053211, -8.84053211,
