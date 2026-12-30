@@ -579,7 +579,7 @@ def test_tt2z_pade_bethe(fast):
 def test_tt2z_pade_box(fast):
     """Test `tt2z_pade` against box Green's function."""
     z = np.linspace(-2, 2, num=1001) + 1e-3j
-    tt = np.linspace(0, 20, 201)
+    tt = np.linspace(0, 40, 401)
     D = 1.5
     mu = 0.2
 
