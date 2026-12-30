@@ -26,9 +26,12 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.8", "3.14"] # check oldest and latest supported version
+        python-version: ["3.14"] # latest supported version
         other-os: [false]
-        include: # checking one version in the middle is enough
+        include:
+          - os: ubuntu-24.04 # oldest supported version, not available for newer Ubuntu
+            python-version: "3.8"
+            other-os: false
           - os: windows-latest
             python-version: "3.8"
             other-os: true
