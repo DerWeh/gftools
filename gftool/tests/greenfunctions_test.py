@@ -249,7 +249,8 @@ class TestBethe(SymLattice):
     lattice = gt.lattice.bethe
 
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
-    def kwds(self, request):
+    @staticmethod
+    def kwds(request):
         """Half-bandwidth of Bethe lattice."""
         return {"half_bandwidth": request.param}
 
@@ -1092,7 +1093,8 @@ class TestBox(SymLattice):
     lattice = gt.lattice.box
 
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
-    def kwds(self, request):
+    @staticmethod
+    def kwds(request):
         """Half-bandwidth of Box lattice."""
         return {"half_bandwidth": request.param}
 
