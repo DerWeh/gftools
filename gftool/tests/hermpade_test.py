@@ -53,7 +53,8 @@ def test_pade_vs_mpmath(num_deg, den_deg, pade):
     ratpol = pade(an, num_deg=num_deg, den_deg=den_deg)
     try:
         numer, denom = mpmath_pade(an, num_deg=num_deg, den_deg=den_deg)
-    except ZeroDivisionError:  # mpmath cannot handle singular matrices
+    except (ZeroDivisionError, TypeError):  # mpmath cannot handle singular matrices
+        # `TypeError` is raised by mpmath<1.4 (Python 3.8)
         return
 
     test_values = np.array([0, 1, np.pi, np.sqrt(2), np.e])
