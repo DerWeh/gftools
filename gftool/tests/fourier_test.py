@@ -553,7 +553,8 @@ def test_tt2z_gufuncz_pade(guargs):
     gf_z = gt.pole_gf_z(z, poles=poles[..., np.newaxis, :],
                         weights=resids[..., np.newaxis, :])
 
-    gf_pf = gt.fourier.tt2z(tt, gf_t, z, laplace=gt.fourier.tt2z_pade)
+    # Padé is exact for poles, use 'simps' to reduce the discretization error
+    gf_pf = gt.fourier.tt2z(tt, gf_t, z, laplace=gt.fourier.tt2z_pade, quad='simps')
     assert_allclose(gf_z, gf_pf, rtol=1e-5, atol=1e-3)
 
 
