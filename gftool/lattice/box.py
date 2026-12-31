@@ -145,15 +145,16 @@ def gf_ret_t(tt, half_bandwidth, center=0):
     >>> _ = plt.legend()
     >>> plt.show()
     """
-    tt = np.asarray(half_bandwidth*tt)
-    gf = np.zeros_like(tt, dtype=complex)
-    retard = tt.real >= 0
-    small = retard & (abs(tt) < _SMALL)
-    # Taylor expansion for small tt, to avoid 1/tt
-    tt2 = tt[small]**2
+    tt = np.asarray(tt)
+    tt_rel = half_bandwidth*tt
+    gf = np.zeros_like(tt_rel, dtype=complex)
+    retard = tt_rel.real >= 0
+    small = retard & (abs(tt_rel) < _SMALL)
+    # Taylor expansion for small tt_rel, to avoid 1/tt_rel
+    tt2 = tt_rel[small]**2
     gf[small] = -1j*(1 - 1/6*tt2 + 1/120*tt2**2)
     big = retard & ~small
-    gf[big] = -1j * np.sin(tt)[big] / tt[big]
+    gf[big] = -1j * np.sin(tt_rel)[big] / tt_rel[big]
     if np.any(center != 0):
         return gf*np.exp(-1j*center*tt)
     return gf
