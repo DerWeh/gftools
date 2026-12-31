@@ -22,6 +22,7 @@ Bug fixes
 ~~~~~~~~~
 * Avoid side effects on the NumPy namespace (:commit:`45eae68`)
 * Fully support NumPy 2 (:commit:`8dca2db`, :commit:`a2df5ef`)
+* Fix loss of precision of `gftool.fermi_fct_d1` for negative energies.
 * Fix fitting imaginary-time Green's functions if occupation *and* multiple moments are given.
   The occupation was added repeatedly as constraint, which could spoil the accuracy.
   This affects `gftool.fourier.tau2izp` and `gftool.basis.PoleGf.from_tau`.

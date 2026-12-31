@@ -3,9 +3,10 @@ from functools import lru_cache, partial
 from warnings import catch_warnings, filterwarnings
 
 import hypothesis.strategies as st
+import mpmath
 import numpy as np
 import pytest
-from hypothesis import assume, given
+from hypothesis import assume, example, given
 from mpmath import fp
 
 import gftool as gt
@@ -88,6 +89,38 @@ def test_fermi_d1_std_form(z, beta):
         filterwarnings("ignore", message="overflow encountered in", category=RuntimeWarning)
         fermi_d1_comp = -beta*exp/(exp+1)**2
     assert approx(gt.fermi_fct_d1(z, beta=beta), fermi_d1_comp)
+
+
+def fermi_d1_mpmath(z, beta):
+    """Calculate derivative of Fermi function for `z = beta*eps` with high precision."""
+    with mpmath.workdps(50):
+        return -beta / (4*mpmath.cosh(mpmath.mpmathify(z)/2)**2)
+
+
+@given(z=st.floats(-700, 700) | st.floats(allow_nan=False))
+@example(z=-8.0)  # cancellation
+@example(z=-40.0)  # complete cancellation
+@pytest.mark.parametrize("beta", [0.7, 1.38, 1000])
+def test_fermi_d1_accuracy(z, beta):
+    """Check relative accuracy against `mpmath`, `1 - fermi_fct` cancels for `eps < 0`."""
+    eps = z / beta
+    reference = float(fermi_d1_mpmath(eps*beta, beta))
+    # `atol` only matters for subnormal numbers
+    assert_allclose(gt.fermi_fct_d1(eps, beta=beta), reference, rtol=1e-14, atol=1e-300)
+
+
+@given(z=st.complex_numbers(max_magnitude=700) | st.complex_numbers(max_magnitude=1e300))
+@example(z=-8.0+1j)  # cancellation
+@example(z=-40.0+1j)  # complete cancellation
+@pytest.mark.parametrize("beta", [0.7, 1.38, 1000])
+def test_fermi_d1_accuracy_complex(z, beta):
+    """Check relative accuracy against `mpmath` for complex arguments."""
+    eps = z / beta
+    z = eps * beta  # include rounding
+    # ill-conditioned close to the poles at odd multiples of `1j*np.pi`
+    assume(abs(z.real) > 1e-2 or abs(np.cos(z.imag/2)) > 1e-2)
+    reference = complex(fermi_d1_mpmath(z, beta))
+    assert_allclose(gt.fermi_fct_d1(eps, beta=beta), reference, rtol=1e-12, atol=1e-300)
 
 
 @given(z=st.complex_numbers(allow_infinity=False, max_magnitude=1e2))  # quad doesn't handle inf
