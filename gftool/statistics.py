@@ -142,8 +142,12 @@ def fermi_fct_d1(eps, beta):
     >>> _ = plt.ylim(top=0)
     >>> plt.show()
     """
-    fermi = fermi_fct(eps, beta=beta)
-    return -beta*fermi*(1-fermi)
+    z = np.asanyarray(eps*beta)
+    # derivative is even, choose the sign for which `exp` is small:
+    # avoids overflows and the cancellation in `1 - fermi_fct(eps, beta)`
+    z[z.real > 0] *= -1
+    exp_m = np.exp(z)
+    return -beta*exp_m/(1 + exp_m)**2
 
 
 def fermi_fct_inv(fermi, beta):
