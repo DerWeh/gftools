@@ -564,10 +564,10 @@ def test_tt2z_pade_bethe(fast):
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 20, 201)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.bethe.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.bethe.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.bethe.gf_z(z + mu, half_bandwidth=D)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_pade, fast=fast)
 
     # error should be local to the band edges
@@ -582,10 +582,10 @@ def test_tt2z_pade_box(fast):
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 40, 401)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.box.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.box.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.box.gf_z(z + mu, half_bandwidth=D)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_pade, fast=fast)
 
     # error should be local to the band edges
@@ -628,10 +628,10 @@ def test_tt2z_lpz_bethe():
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 20, 201)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.bethe.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.bethe.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.bethe.gf_z(z + mu, half_bandwidth=D)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_lpz)
 
     # error should be local to the band edges
@@ -645,10 +645,10 @@ def test_tt2z_lpz_box():
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 20, 201)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.box.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.box.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.box.gf_z(z + mu, half_bandwidth=D)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_lpz)
 
     # error should be local to the band edges
@@ -662,11 +662,11 @@ def test_tt2z_pader_bethe():
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 50, 501)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     noise = np.random.default_rng(0).normal(scale=1e-6, size=tt.size)
     gf_t = gt.lattice.bethe.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.bethe.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.bethe.gf_z(z + mu, half_bandwidth=D)
     gf_fp = gt.fourier.tt2z(tt, gf_t+noise, z=z, laplace=gt.fourier.tt2z_pade,
                             pade=gt.hermpade.pader, rcond=1e-8)
     # error should be local to the band edges
@@ -688,10 +688,10 @@ def test_tt2z_herm2_bethe(num):
     dt = 0.01  # discretization determines error
     tt = np.linspace(0, dt*(num - 1), num)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.bethe.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.bethe.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.bethe.gf_z(z + mu, half_bandwidth=D)
     gf_fh = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_herm2)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_pade)
 
@@ -713,10 +713,10 @@ def test_tt2z_herm2_box(herm, otol):
     z = np.linspace(-2, 2, num=1001) + 1e-3j
     tt = np.linspace(0, 20, 201)
     D = 1.5
-    mu = 0.2
+    mu = 0.3
 
     gf_t = gt.lattice.box.gf_ret_t(tt, half_bandwidth=D, center=-mu)
-    gf_ww = gt.lattice.box.gf_z(z + mu*D, half_bandwidth=D)
+    gf_ww = gt.lattice.box.gf_z(z + mu, half_bandwidth=D)
     gf_fh = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_herm2, herm2=herm)
     gf_fp = gt.fourier.tt2z(tt, gf_t, z=z, laplace=gt.fourier.tt2z_pade)
 
