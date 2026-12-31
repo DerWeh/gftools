@@ -15,7 +15,7 @@ Documentation
 
 Internal improvements
 ~~~~~~~~~~~~~~~~~~~~~
-* Officially support Python 3.13 and 3.14.
+* Officially support Python 3.13, 3.14, and 3.15.
 * Modernize build tools and dev tools (:commit:`eaa0c6b`)
 
 Bug fixes
