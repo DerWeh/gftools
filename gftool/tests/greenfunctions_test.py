@@ -4,7 +4,8 @@ TODO: use accuracy of *integrate.quad* for *pytest.approx*
 TODO: explicit add imaginary axis to the mesh
 TODO: make use of the fact, that gf(w>0)=gf_ret(w), gf(w<0)=gf_adv(w)
 """
-from functools import partial, wraps
+import sys
+from functools import partial, update_wrapper, wraps
 from itertools import product
 
 import mpmath
@@ -22,6 +23,14 @@ from gftool.tests.custom_strategies import gufunc_args
 assert_allclose = np.testing.assert_allclose
 nonneg_float = st.floats(min_value=0.)
 pos_float = st.floats(min_value=0., exclude_min=True)
+
+if sys.version_info < (3, 10):  # TODO: remove when dropping Python 3.9
+    class staticmethod(staticmethod):
+        """Provide `__name__` etc. like Python 3.10+, necessary for `pytest.fixture`."""
+
+        def __init__(self, func):
+            super().__init__(func)
+            update_wrapper(self, func)
 
 
 def method(func):
@@ -236,8 +245,8 @@ class TestBetheGf(GfProperties):
 
     gf = method(gt.bethe_gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for Bethe Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -249,7 +258,8 @@ class TestBethe(SymLattice):
     lattice = gt.lattice.bethe
 
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
-    def kwds(self, request):
+    @staticmethod
+    def kwds(request):
         """Half-bandwidth of Bethe lattice."""
         return {"half_bandwidth": request.param}
 
@@ -263,8 +273,8 @@ class TestOnedimGf(GfProperties):
 
     gf = method(gt.onedim_gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2])
+    @staticmethod
     def params(request):
         """Parameters for Bethe Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -275,8 +285,8 @@ class TestOnedim(SymLattice):
 
     lattice = gt.lattice.onedim
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of Onedim lattice."""
         return {"half_bandwidth": request.param}
@@ -291,8 +301,8 @@ class TestSquareGf(GfProperties):
 
     gf = method(gt.square_gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for square Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -303,8 +313,8 @@ class TestSquare(SymLattice):
 
     lattice = gt.lattice.square
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of square lattice."""
         return {"half_bandwidth": request.param}
@@ -325,9 +335,9 @@ class TestRectangularGf(GfProperties):
 
     gf = method(gt.lattice.rectangular.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[{'half_bandwidth': D, 'scale': gamma}
                             for D, gamma in product([0.7, 1.2], [1.3, 2.0])])
+    @staticmethod
     def params(request):
         """Parameters for rectangular Green's function."""
         return (), request.param
@@ -355,8 +365,8 @@ class TestTriangularGf(GfProperties):
 
     gf = method(gt.lattice.triangular.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for triangular Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -379,8 +389,8 @@ class TestTriangular(Lattice):
 
     lattice = gt.lattice.triangular
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of triangular lattice."""
         return {"half_bandwidth": request.param}
@@ -405,8 +415,8 @@ class TestHoneycombGf(GfProperties):
 
     gf = method(gt.lattice.honeycomb.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for honeycomb Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -429,8 +439,8 @@ class TestHoneycomb(SymLattice):
 
     lattice = gt.lattice.honeycomb
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of honeycomb lattice."""
         return {"half_bandwidth": request.param}
@@ -451,8 +461,8 @@ class TestKagomeGf(GfProperties):
 
     gf = method(gt.lattice.kagome.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for kagome Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -484,8 +494,8 @@ class TestKagome(Lattice):
 
     lattice = gt.lattice.kagome
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of kagome lattice."""
         return {"half_bandwidth": request.param}
@@ -535,8 +545,8 @@ class TestLiebGf(GfProperties):
 
     gf = method(gt.lattice.lieb.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for Lieb Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -567,8 +577,8 @@ class TestLieb(Lattice):
 
     lattice = gt.lattice.lieb
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of lieb lattice."""
         return {"half_bandwidth": request.param}
@@ -619,8 +629,8 @@ class TestSimpleCubicGf(GfProperties):
 
     gf = method(gt.lattice.sc.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for simple cubic Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -643,8 +653,8 @@ class TestSimpleCubic(SymLattice):
 
     lattice = gt.lattice.sc
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of simple cubic lattice."""
         return {"half_bandwidth": request.param}
@@ -664,8 +674,8 @@ class TestBodyCenteredCubicGf(GfProperties):
 
     gf = method(gt.lattice.bcc.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for simple cubic Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -687,8 +697,8 @@ class TestBodyCenteredCubic(SymLattice):
 
     lattice = gt.lattice.bcc
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of simple cubic lattice."""
         return {"half_bandwidth": request.param}
@@ -709,8 +719,8 @@ class TestFaceCenteredCubicGf(GfProperties):
 
     gf = method(gt.lattice.fcc.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for simple cubic Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -732,8 +742,8 @@ class TestFaceCenteredCubic(Lattice):
 
     lattice = gt.lattice.fcc
 
-    @staticmethod
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
+    @staticmethod
     def kwds(request):
         """Half-bandwidth of simple cubic lattice."""
         return {"half_bandwidth": request.param}
@@ -773,8 +783,8 @@ class TestSurfaceGf(GfProperties):
 
     gf = method(gt.surface_gf_zeps)
 
-    @staticmethod
     @pytest.fixture(params=[-.8, -.4, 0., .5, .7])
+    @staticmethod
     def params(request):
         """Parameters for the Surface Green's function."""
         return (), {'eps': request.param,
@@ -797,8 +807,8 @@ class TestHubbardDimer(GfProperties):
 
     gf = method(gt.hubbard_dimer_gf_z)
 
-    @staticmethod
     @pytest.fixture(params=['+', '-'])
+    @staticmethod
     def params(request):
         """Parameters for the Hubbard Dimer Green's function."""
         return (), {'kind': request.param,
@@ -1079,8 +1089,8 @@ class TestBoxGf(GfProperties):
 
     gf = method(gt.lattice.box.gf_z)
 
-    @staticmethod
     @pytest.fixture(params=[0.7, 1.2, ])
+    @staticmethod
     def params(request):
         """Parameters for Box Green's function."""
         return (), {'half_bandwidth': request.param}
@@ -1092,7 +1102,8 @@ class TestBox(SymLattice):
     lattice = gt.lattice.box
 
     @pytest.fixture(params=[0.5, 1., 2.], scope="class")
-    def kwds(self, request):
+    @staticmethod
+    def kwds(request):
         """Half-bandwidth of Box lattice."""
         return {"half_bandwidth": request.param}
 

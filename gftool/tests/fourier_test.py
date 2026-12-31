@@ -334,7 +334,7 @@ def test_tau2izp_multi_pole(poles, resids, pade_frequencies):
     occ = gf_pole.occ(BETA)
     gf_ft = gt.fourier.tau2izp(gf_tau, BETA, izp, moments=mom, occ=occ)
 
-    assert_allclose(gf_izp, gf_ft, rtol=1e-5, atol=1e-8)
+    assert_allclose(gf_izp, gf_ft, rtol=1e-7, atol=1e-8)
 
     # check why atol is necessary, example below (seems empty)
     # poles=array([-8.84053211, -8.84053211, -8.84053211, -8.84053211, -8.84053211,
@@ -553,7 +553,8 @@ def test_tt2z_gufuncz_pade(guargs):
     gf_z = gt.pole_gf_z(z, poles=poles[..., np.newaxis, :],
                         weights=resids[..., np.newaxis, :])
 
-    gf_pf = gt.fourier.tt2z(tt, gf_t, z, laplace=gt.fourier.tt2z_pade)
+    # Padé is exact for poles, use 'simps' to reduce the discretization error
+    gf_pf = gt.fourier.tt2z(tt, gf_t, z, laplace=gt.fourier.tt2z_pade, quad='simps')
     assert_allclose(gf_z, gf_pf, rtol=1e-5, atol=1e-3)
 
 
@@ -579,7 +580,7 @@ def test_tt2z_pade_bethe(fast):
 def test_tt2z_pade_box(fast):
     """Test `tt2z_pade` against box Green's function."""
     z = np.linspace(-2, 2, num=1001) + 1e-3j
-    tt = np.linspace(0, 20, 201)
+    tt = np.linspace(0, 40, 401)
     D = 1.5
     mu = 0.2
 
