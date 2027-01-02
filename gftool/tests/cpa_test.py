@@ -8,7 +8,6 @@ import pytest
 from hypothesis import assume, given
 
 import gftool as gt
-from gftool._precision import HAS_QUAD
 from gftool.tests.custom_strategies import gufunc_args
 
 assert_allclose = np.testing.assert_allclose
@@ -28,7 +27,7 @@ ignore_illconditioned = pytest.mark.filterwarnings(
         elements=st.complex_numbers(
             allow_infinity=False,
             allow_nan=False,
-            max_magnitude=None if HAS_QUAD else 1e100,
+            max_magnitude=1e300,  # avoid overflows in the inverse of Green's functions
         ),
     )
 )
