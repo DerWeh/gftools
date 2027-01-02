@@ -2,11 +2,7 @@
 GfTool
 ======
 
-+---------+-----------------------+------------------+--------------+
-| master  ||build-status-master|  ||codecov-master|  ||rtd-master|  |
-+---------+-----------------------+------------------+--------------+
-| develop ||build-status-develop| ||codecov-develop| ||rtd-develop| |
-+---------+-----------------------+------------------+--------------+
+|build-status| |codecov| |rtd|
 
 |pypi| |conda-forge| |DOI|
 
@@ -16,7 +12,7 @@ to do numerics. It happened to me too often, that I just made a mistake copying
 the Green's function and was then wondering what was wrong with my algorithm.
 For example, a *selection* of lattice Green's functions or rather the corresponding DOSs:
 
-.. image:: https://gftools.readthedocs.io/en/develop/_images/dos_gallary.png
+.. image:: https://gftools.readthedocs.io/en/latest/_images/dos_gallary.png
    :width: 800
    :alt: Selection of DOSs
 
@@ -48,7 +44,7 @@ Alternatively, it can be installed via GitHub. You can install it using
 
    $ pip install https://github.com/DerWeh/gftools/archive/VERSION.zip
 
-where `VERSION` can be a release (e.g. `0.5.1`) or a branch (e.g. `develop`).
+where `VERSION` can be a release (e.g. `0.5.1`) or a branch (e.g. `master`).
 (As always, it is not advised to install it into your system Python,
 consider using `pipenv`_, `venv`_, `conda`_, `pyenv`_, or similar tools.)
 Of course, you can also clone or fork the project.
@@ -66,8 +62,8 @@ Documentation
 -------------
 
 The documentation and API is on `ReadTheDocs`_.
-The documentation of specific branches can also be accessed:
-`master doc`_, `develop doc`_.
+The documentation of the development version (branch `master`) can also be
+accessed: `latest doc`_.
 There is also a GitHub page: `documentation`_.
 
 Currently, the package's main content is
@@ -109,23 +105,14 @@ siam
    * Basic Green's functions for the non-interacting Single Impurity Anderson
      model.
 
-.. |build-status-master| image:: https://github.com/DerWeh/gftools/actions/workflows/ci.yml/badge.svg?branch=master
+.. |build-status| image:: https://github.com/DerWeh/gftools/actions/workflows/ci.yml/badge.svg?branch=master
    :target: https://github.com/DerWeh/gftools/actions/workflows/ci.yml?query=branch%3Amaster
-   :alt: Build status master
-.. |codecov-master| image:: https://codecov.io/gh/DerWeh/gftools/branch/master/graph/badge.svg
+   :alt: Build status
+.. |codecov| image:: https://codecov.io/gh/DerWeh/gftools/branch/master/graph/badge.svg
    :target: https://app.codecov.io/gh/DerWeh/gftools/branch/master
-   :alt: Coverage master
-.. |rtd-master| image:: https://readthedocs.org/projects/gftools/badge/?version=master
-   :target: https://gftools.readthedocs.io/en/master/?badge=master
-   :alt: Documentation Status master
-.. |build-status-develop| image:: https://github.com/DerWeh/gftools/actions/workflows/ci.yml/badge.svg?branch=develop
-   :target: https://github.com/DerWeh/gftools/actions/workflows/ci.yml?query=branch%3Adevelop
-   :alt: Build status develop
-.. |codecov-develop| image:: https://codecov.io/gh/DerWeh/gftools/branch/develop/graph/badge.svg
-   :target: https://app.codecov.io/gh/DerWeh/gftools/branch/develop
-   :alt: Coverage develop
-.. |rtd-develop| image:: https://readthedocs.org/projects/gftools/badge/?version=develop
-   :target: https://gftools.readthedocs.io/en/develop/?badge=develop
+   :alt: Coverage
+.. |rtd| image:: https://readthedocs.org/projects/gftools/badge/?version=latest
+   :target: https://gftools.readthedocs.io/en/latest/?badge=latest
    :alt: Documentation Status
 .. |pypi| image:: https://badge.fury.io/py/gftool.svg
    :target: https://badge.fury.io/py/gftool
@@ -138,18 +125,16 @@ siam
    :alt: DOI
 .. _documentation:
    https://derweh.github.io/gftools/
-.. _master doc:
-   https://gftools.readthedocs.io/en/master/
-.. _develop doc:
-   https://gftools.readthedocs.io/en/develop/
-.. _ReadTheDocs:
+.. _latest doc:
    https://gftools.readthedocs.io/en/latest/
+.. _ReadTheDocs:
+   https://gftools.readthedocs.io/en/stable/
 .. _tutorial:
-   https://gftools.readthedocs.io/en/develop/tutorial.html
+   https://gftools.readthedocs.io/en/stable/tutorial.html
 .. _PyPi:
    https://pypi.org/project/gftool/
 .. _pipenv:
-   https://pipenv.kennethreitz.org/en/latest/#install-pipenv-today
+   https://pipenv.pypa.io/en/latest/
 .. _venv:
    https://docs.python.org/3/library/venv.html
 .. _conda:

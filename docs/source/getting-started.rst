@@ -63,7 +63,7 @@ Alternatively, it can be installed via GitHub. You can install it using
 
    $ pip install https://github.com/DerWeh/gftools/archive/VERSION.zip
 
-where `VERSION` can be a release (e.g. `0.5.1`) or a branch (e.g. `develop`).
+where `VERSION` can be a release (e.g. `0.5.1`) or a branch (e.g. `master`).
 (As always, it is not advised to install it into your system Python,
 consider using `pipenv`_, `venv`_, `conda`_, `pyenv`_, or similar tools.)
 Of course, you can also clone or fork the project.
@@ -79,7 +79,7 @@ If you clone the project, you can locally build the documentation:
 .. _PyPi:
    https://pypi.org/project/gftool/
 .. _pipenv:
-   https://pipenv.kennethreitz.org/en/latest/#install-pipenv-today
+   https://pipenv.pypa.io/en/latest/
 .. _venv:
    https://docs.python.org/3/library/venv.html
 .. _conda:
