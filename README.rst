@@ -12,7 +12,7 @@ to do numerics. It happened to me too often, that I just made a mistake copying
 the Green's function and was then wondering what was wrong with my algorithm.
 For example, a *selection* of lattice Green's functions or rather the corresponding DOSs:
 
-.. image:: https://gftools.readthedocs.io/en/latest/_images/dos_gallary.png
+.. image:: https://gftools.readthedocs.io/en/latest/_images/dos_gallery.png
    :width: 800
    :alt: Selection of DOSs
 

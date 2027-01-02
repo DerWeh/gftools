@@ -18,7 +18,7 @@ The main purpose of this module is to have a tested and thus reliable basis
 to do numerics. It happened to me too often, that I just made a mistake copying
 the Green's function and was then wondering what was wrong with my algorithm.
 
-.. plot:: dos_gallary.py
+.. plot:: dos_gallery.py
    :include-source: False
    :width: 95%
    :alt: Selection of DOSs

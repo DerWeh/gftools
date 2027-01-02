@@ -228,7 +228,7 @@ def FilterHighVariance(rel_num: Opt[float] = None, abs_num: Opt[int] = None):
         pade = np.array(list(pade_iter))
         pade_sum = np.sum(pade, axis=0)
         N_pades = pade.shape[0]
-        # iteratively remove Padés with larges deviation
+        # iteratively remove Padés with largest deviation
         # why iterative?
         # Awful Padés might give wrong features in average, so it should be corrected
         abs_num_ = int(rel_num*N_pades) if abs_num is None else abs_num

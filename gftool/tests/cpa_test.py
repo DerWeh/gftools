@@ -32,7 +32,7 @@ ignore_illconditioned = pytest.mark.filterwarnings(
         ),
     )
 )
-def test_trival_cmpt_gf(guargs):
+def test_trivial_cmpt_gf(guargs):
     """Test component Green's function for trivial case `concentration=1`."""
     (z,) = guargs.args
     assume(z.size > 0)

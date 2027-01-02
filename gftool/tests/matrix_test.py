@@ -88,7 +88,7 @@ class TestDecompositionGeneral:
         elements=easy_complex,
     )
 )
-def test_decomposition_reconsturction(guargs):
+def test_decomposition_reconstruction(guargs):
     """Check if the reconstruction using `gt.matrix.Decomposition` is correct."""
     (mat,) = guargs.args  # unpack
     if mat.shape[-1] > 0:  # make sure matrix is diagonalizable
