@@ -12,10 +12,24 @@ import numpy as np
 from mpmath import mp
 from scipy.special import jv
 
-from gftool import _precision
-
 _SMALL = np.finfo(np.float64).eps**0.25
-_complex256 = _precision.complex256
+
+
+def _z_and_sqrt(z, half_bandwidth):
+    """
+    Return complex `z` and the accurate square root `s*sqrt(z**2 - half_bandwidth**2)`.
+
+    The factorization avoids cancellation at the band-edges and fulfills
+    `sqrt ~ z` for large `z`, so there is no cancellation in `z + sqrt`.
+    Calculations are done in the precision of `z`.
+
+    On the real axis, the sign `s` is chosen to be advanced for `z < 0`, else retarded.
+    """
+    # promote to complex, also turns `-0j` into `+0j`: the sign would select the branch
+    z = np.asarray(z) + 0j
+    sqrt = np.sqrt(z - half_bandwidth) * np.sqrt(z + half_bandwidth)
+    is_advanced = (z.imag == 0) & (z.real < 0)
+    return z, np.where(is_advanced, np.conj(sqrt), sqrt)
 
 
 def gf_z(z, half_bandwidth):
@@ -60,13 +74,9 @@ def gf_z(z, half_bandwidth):
     >>> _ = plt.legend()
     >>> plt.show()
     """
-    z_rel = np.array(z / half_bandwidth, dtype=_complex256)
-    try:
-        complex_pres = _complex256 if z.dtype in _precision.PRECISE_TYPES else complex
-    except AttributeError:
-        complex_pres = complex
-    gf_z = 2./half_bandwidth*z_rel*(1 - np.sqrt(1 - z_rel**-2))
-    return gf_z.astype(dtype=complex_pres, copy=False)
+    z, sqrt = _z_and_sqrt(z, half_bandwidth)
+    # equals `2*(z - sqrt)/half_bandwidth**2`, but avoids cancellation for large `z`
+    return 1. / (0.5*z + 0.5*sqrt)  # multiply first to avoid overflows
 
 
 def gf_d1_z(z, half_bandwidth):
@@ -90,14 +100,8 @@ def gf_d1_z(z, half_bandwidth):
     --------
     gftool.lattice.bethe.gf_z
     """
-    z_rel_inv = np.array(half_bandwidth / z, dtype=_complex256)
-    try:
-        complex_pres = _complex256 if z.dtype in _precision.PRECISE_TYPES else complex
-    except AttributeError:
-        complex_pres = complex
-    sqrt = np.sqrt(1 - z_rel_inv**2)
-    gf_d1 = 2. / half_bandwidth**2 * (1 - 1/sqrt)
-    return gf_d1.astype(dtype=complex_pres, copy=False)
+    z, sqrt = _z_and_sqrt(z, half_bandwidth)
+    return -1. / (0.5*z + 0.5*sqrt) / sqrt
 
 
 def gf_d2_z(z, half_bandwidth):
@@ -121,14 +125,8 @@ def gf_d2_z(z, half_bandwidth):
     --------
     gftool.lattice.bethe.gf_z
     """
-    z_rel = np.array(z / half_bandwidth, dtype=_complex256)
-    try:
-        complex_pres = _complex256 if z.dtype in _precision.PRECISE_TYPES else complex
-    except AttributeError:
-        complex_pres = complex
-    sqrt = np.sqrt(1 - z_rel**-2)
-    gf_d2 = 2. / half_bandwidth**3 * z_rel * sqrt / (1 - z_rel**2)**2
-    return gf_d2.astype(dtype=complex_pres, copy=False)
+    __, sqrt = _z_and_sqrt(z, half_bandwidth)
+    return 2. / sqrt / sqrt / sqrt  # `sqrt**3` overflows for large `z`
 
 
 def gf_z_inv(gf, half_bandwidth):

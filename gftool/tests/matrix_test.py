@@ -8,7 +8,6 @@ import scipy.linalg as la
 from hypothesis import assume, given
 
 import gftool as gt
-from gftool._precision import HAS_QUAD
 from gftool.tests.custom_strategies import gufunc_args
 
 assert_allclose = np.testing.assert_allclose
@@ -165,7 +164,7 @@ def test_decomposition_inverse(guargs):
        eps1=st.floats(min_value=-1e6, max_value=1e6),
        eps0=st.floats(min_value=-1e6, max_value=1e6),
        z=st.complex_numbers(allow_nan=False, allow_infinity=False,
-                            max_magnitude=None if HAS_QUAD else 1e64))
+                            max_magnitude=1e300))
 def test_2x2_gf(z, eps0, eps1, hopping):
     """Compare analytic 2x2 Gf vs numeric diagonalization."""
     assume(abs(z.imag) > 1e-6)

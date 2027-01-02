@@ -29,6 +29,9 @@ Bug fixes
 * Fix `center` of retarded-time Green's functions `gftool.lattice.bethe.gf_ret_t`
   and `gftool.lattice.box.gf_ret_t` for ``half_bandwidth != 1``.
   As documented, `center` is **not** given in units of `half_bandwidth`.
+* Fix loss of precision of `gftool.bethe_gf_z` and its derivatives for large `z`
+  and at the band-edges, which was most severe on Windows and macOS.
+  Extended precision is no longer necessary, making the functions faster.
 
 
 0.11.1 (2024-04-27)

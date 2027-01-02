@@ -7,17 +7,17 @@ TODO: make use of the fact, that gf(w>0)=gf_ret(w), gf(w<0)=gf_adv(w)
 import sys
 from functools import partial, update_wrapper, wraps
 from itertools import product
+from operator import add
 
 import mpmath
 import numpy as np
 import pytest
-from hypothesis import assume, given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 from mpmath import fp
 from scipy import integrate
 
 import gftool as gt
-from gftool._precision import HAS_QUAD
 from gftool.tests.custom_strategies import gufunc_args
 
 assert_allclose = np.testing.assert_allclose
@@ -858,18 +858,48 @@ def test_bethe_derivative_2(z, D):
     assert_allclose(gf_d1, fct_d1(z), atol=1e-10)
 
 
-@given(z=st.complex_numbers(max_magnitude=1e4 if HAS_QUAD else 1e3),
-       D=st.floats(min_value=1e-2 if HAS_QUAD else 1e-1, max_value=1e2))
+@given(
+    z_rel=st.builds(  # in and around the band, close to the real axis
+        complex,
+        st.floats(-1.5, 1.5) | st.builds(add, st.sampled_from([-1, 1]), st.floats(-1e-3, 1e-3)),
+        st.floats(0, 1e-16) | st.floats(0, 1e-3) | st.floats(0, 1),
+    )
+    | st.builds(complex, st.just(0), st.floats(1e-10, 1e10))  # Matsubara axis
+    | st.complex_numbers(max_magnitude=1e10)
+    | st.complex_numbers(max_magnitude=1e300),
+    D=st.floats(0.1, 10),
+)
+@example(z_rel=1 + 1e-15j, D=1.0)  # cancellation at band-edge
+@example(z_rel=1e8j, D=1.0)  # cancellation for large `z`
+@example(z_rel=-0.5 + 0j, D=1.0)  # real axis: advanced
+@example(z_rel=0.5 + 0j, D=1.0)  # real axis: retarded
+@example(z_rel=complex(0.5, -0.0), D=1.0)  # sign of zero must not matter
+@example(z_rel=complex(-2, -0.0), D=1.0)
+def test_bethe_accuracy(z_rel, D):
+    """Check relative accuracy of Green's function and derivatives against `mpmath`."""
+    z = z_rel * D
+    assume(abs(z) != D)  # derivatives diverge at band-edge
+    with mpmath.workdps(50):
+        sqrt = mpmath.sqrt(mpmath.mpc(z) - D) * mpmath.sqrt(mpmath.mpc(z) + D)
+        gf_ref = complex(2 / (z + sqrt))
+        gf_d1_ref = complex(-2 / (z + sqrt) / sqrt)
+        gf_d2_ref = complex(2 / sqrt**3)
+    if z.imag == 0 and z.real < 0:  # on real axis: advanced for negative frequencies
+        gf_ref, gf_d1_ref, gf_d2_ref = np.conj([gf_ref, gf_d1_ref, gf_d2_ref])
+    # `atol` only matters for underflows
+    gf_z = gt.bethe_gf_z(z, half_bandwidth=D)
+    assert_allclose(gf_z, gf_ref, rtol=1e-14, atol=1e-300)
+    # also the (small) imaginary part, i.e. the spectral function, has to be accurate
+    assert_allclose(gf_z.imag, gf_ref.imag, rtol=1e-14, atol=1e-300)
+    assert_allclose(gt.bethe_gf_d1_z(z, half_bandwidth=D), gf_d1_ref, rtol=1e-14, atol=1e-300)
+    assert_allclose(gt.bethe_gf_d2_z(z, half_bandwidth=D), gf_d2_ref, rtol=1e-14, atol=1e-300)
+
+
+@given(z=st.complex_numbers(max_magnitude=1e4), D=st.floats(min_value=1e-2, max_value=1e2))
 def test_bethe_inverse(z, D):
     """Check inverse."""
-    if HAS_QUAD:
-        assume(abs(z.imag) > 1e-16)  # Gf have poles on real axis
-        approx = pytest.approx
-    else:
-        assume(abs(z.imag) > 1e-8)
-        approx = partial(pytest.approx, rel=1e-4)
     gf = gt.lattice.bethe.gf_z(z, half_bandwidth=D)
-    assert gt.lattice.bethe.gf_z_inv(gf, half_bandwidth=D) == approx(z)
+    assert gt.lattice.bethe.gf_z_inv(gf, half_bandwidth=D) == pytest.approx(z)
 
 
 @pytest.mark.parametrize("D", [1/3, 1.0, 2.0])
